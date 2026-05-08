@@ -1,0 +1,105 @@
+Python Programming - Basics Guide for Students
+
+=== VARIABLES AND DATA TYPES ===
+Python is a dynamically typed language. You do not need to declare variable types explicitly.
+
+Integers: whole numbers, e.g. x = 5
+Floats: decimal numbers, e.g. y = 3.14
+Strings: text enclosed in quotes, e.g. name = "Alice"
+Booleans: True or False values, e.g. is_student = True
+Lists: ordered mutable collections, e.g. grades = [90, 85, 78]
+Tuples: ordered immutable collections, e.g. coordinates = (10, 20)
+Dictionaries: key-value pairs, e.g. student = {"name": "Alice", "age": 21}
+Sets: unordered unique collections, e.g. unique_ids = {1, 2, 3}
+
+=== CONTROL FLOW ===
+If-elif-else:
+  if score >= 90:
+      grade = "A"
+  elif score >= 80:
+      grade = "B"
+  else:
+      grade = "C"
+
+For loops iterate over sequences:
+  for i in range(10):
+      print(i)
+
+While loops run as long as a condition is True:
+  count = 0
+  while count < 5:
+      count += 1
+
+=== FUNCTIONS ===
+Functions are defined with the def keyword.
+  def greet(name, greeting="Hello"):
+      return f"{greeting}, {name}!"
+
+Lambda functions are anonymous one-liners:
+  square = lambda x: x ** 2
+
+=== LISTS AND LIST COMPREHENSIONS ===
+List comprehension syntax: [expression for item in iterable if condition]
+  squares = [x**2 for x in range(10) if x % 2 == 0]
+
+Common list methods:
+  append(item) - adds item to end
+  remove(item) - removes first occurrence
+  pop(index)   - removes and returns item at index
+  sort()       - sorts list in place
+  reverse()    - reverses list in place
+  len(list)    - returns number of elements
+
+=== STRINGS ===
+Strings are immutable sequences of characters.
+  s = "Hello, World!"
+  s.upper()        # "HELLO, WORLD!"
+  s.lower()        # "hello, world!"
+  s.split(", ")    # ["Hello", "World!"]
+  s.strip()        # removes leading/trailing whitespace
+  s.replace("Hello", "Hi")  # "Hi, World!"
+  f"My name is {name}"      # f-string formatting
+
+=== EXCEPTION HANDLING ===
+Use try-except blocks to handle errors gracefully:
+  try:
+      result = 10 / 0
+  except ZeroDivisionError as e:
+      print(f"Error: {e}")
+  except (TypeError, ValueError):
+      print("Type or value error occurred")
+  finally:
+      print("This always runs")
+
+=== MODULES AND IMPORTS ===
+  import math
+  from os import path
+  import numpy as np   # aliased import
+
+Common standard library modules:
+  math    - mathematical functions
+  os      - operating system interface
+  sys     - system-specific parameters
+  json    - JSON encoding/decoding
+  random  - random number generation
+  datetime - date and time handling
+  re      - regular expressions
+
+=== OBJECT-ORIENTED PROGRAMMING ===
+Classes bundle data and behavior together.
+  class Student:
+      def __init__(self, name, age):
+          self.name = name
+          self.age = age
+      
+      def introduce(self):
+          return f"Hi, I'm {self.name}, {self.age} years old."
+      
+      def __repr__(self):
+          return f"Student(name={self.name!r}, age={self.age})"
+
+Inheritance:
+  class GradStudent(Student):
+      def __init__(self, name, age, thesis):
+          super().__init__(name, age)
+          self.thesis = thesis

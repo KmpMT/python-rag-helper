@@ -1,0 +1,141 @@
+Python Programming - Common Errors, Debugging & Best Practices
+
+=== COMMON ERRORS AND HOW TO FIX THEM ===
+
+NameError: name 'x' is not defined
+  Cause: Using a variable before assigning it, or a typo in the name.
+  Fix: Make sure you define the variable before using it.
+
+TypeError: unsupported operand type(s) for +: 'int' and 'str'
+  Cause: Mixing incompatible types in an operation.
+  Fix: Convert types explicitly. e.g. str(number) or int(text)
+
+IndexError: list index out of range
+  Cause: Accessing an index that doesn't exist in the list.
+  Fix: Check len(list) before indexing, or use try-except.
+
+KeyError: 'key'
+  Cause: Accessing a dictionary key that doesn't exist.
+  Fix: Use dict.get('key', default) or check 'key' in dict.
+
+AttributeError: 'NoneType' object has no attribute 'x'
+  Cause: Calling a method on None, usually a function that returned nothing.
+  Fix: Check for None before using the result. if result is not None:
+
+RecursionError: maximum recursion depth exceeded
+  Cause: Infinite or too-deep recursion without a proper base case.
+  Fix: Add/fix a base case, or use iteration instead.
+
+IndentationError: unexpected indent
+  Cause: Inconsistent use of tabs and spaces.
+  Fix: Use only spaces (4 per level) throughout the file.
+
+ValueError: invalid literal for int() with base 10
+  Cause: Trying to convert a non-numeric string to int.
+  Fix: Validate the string before conversion or use try-except.
+
+=== DEBUGGING TECHNIQUES ===
+
+Print debugging (quick and simple):
+  print(f"DEBUG: x = {x}, type = {type(x)}")
+
+Using Python debugger (pdb):
+  import pdb; pdb.set_trace()  # drops into interactive debugger
+  # Commands: n (next), s (step), c (continue), p var (print var), q (quit)
+
+Using breakpoint() (Python 3.7+):
+  breakpoint()  # same as pdb.set_trace() but cleaner
+
+Logging (better than print for larger projects):
+  import logging
+  logging.basicConfig(level=logging.DEBUG)
+  logging.debug("Variable x = %s", x)
+  logging.info("Processing started")
+  logging.error("Something went wrong: %s", error)
+
+Using assert for sanity checks:
+  assert len(data) > 0, "Data list cannot be empty"
+  assert isinstance(name, str), f"Expected str, got {type(name)}"
+
+=== PYTHON BEST PRACTICES ===
+
+Naming conventions (PEP 8):
+  variable_name    - snake_case for variables and functions
+  CONSTANT_NAME    - UPPER_CASE for constants
+  ClassName        - PascalCase for classes
+  _private         - leading underscore for internal use
+  __dunder__       - double underscore for special methods
+
+Code style:
+  - Lines should be <= 79 characters
+  - Two blank lines between top-level definitions
+  - One blank line between methods in a class
+  - Imports at the top: stdlib, then third-party, then local
+  - Use 'is' to compare to None, True, False (not ==)
+  - Use 'in' to check membership: if x in collection
+
+Writing clean functions:
+  - Each function should do one thing (Single Responsibility)
+  - Keep functions short (ideally under 20 lines)
+  - Use descriptive names: calculate_average not calc_avg
+  - Add docstrings to document purpose, args, and return value
+
+  def calculate_average(numbers: list) -> float:
+      """
+      Calculate the arithmetic mean of a list of numbers.
+      
+      Args:
+          numbers: A non-empty list of numeric values.
+      
+      Returns:
+          The arithmetic mean as a float.
+      
+      Raises:
+          ValueError: If the list is empty.
+      """
+      if not numbers:
+          raise ValueError("Cannot average an empty list")
+      return sum(numbers) / len(numbers)
+
+=== PERFORMANCE TIPS ===
+
+Use local variables inside loops (faster than global):
+  local_append = my_list.append
+  for item in data:
+      local_append(item)
+
+Prefer list comprehensions over map/filter for readability:
+  results = [f(x) for x in data if condition(x)]
+
+Use collections.Counter for counting:
+  from collections import Counter
+  counts = Counter(words)
+  most_common = counts.most_common(5)
+
+Use collections.defaultdict to avoid KeyError:
+  from collections import defaultdict
+  groups = defaultdict(list)
+  for item in items:
+      groups[item.category].append(item)
+
+Profile before optimizing:
+  import cProfile
+  cProfile.run('my_slow_function()')
+
+Avoid string concatenation in loops (use join):
+  # Bad:  result = ""
+  #       for s in strings: result += s
+  # Good:
+  result = "".join(strings)
+
+=== GIT WORKFLOW FOR STUDENTS ===
+  git init                        # initialize repo
+  git add .                       # stage all changes
+  git commit -m "descriptive msg" # commit with message
+  git push origin main            # push to GitHub
+
+Good commit message format:
+  feat: add login functionality
+  fix: resolve index out of bounds in parser
+  docs: update README with setup instructions
+  test: add unit tests for user model

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Student Helper 🐍</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      background: #1a1d2e;
+      border-bottom: 1px solid #2d3148;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header .logo { font-size: 1.6rem; }
+    header h1   { font-size: 1.1rem; font-weight: 600; color: #a5b4fc; }
+    header p    { font-size: 0.78rem; color: #64748b; margin-top: 2px; }
+    .status-dot {
+      margin-left: auto;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e88;
+    }
+    .status-dot.offline { background: #ef4444; box-shadow: 0 0 6px #ef444488; }
+
+    /* ── Session bar ── */
+    .session-bar {
+      background: #13151f;
+      border-bottom: 1px solid #1e2235;
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+    .session-bar input {
+      background: #1a1d2e;
+      border: 1px solid #2d3148;
+      border-radius: 6px;
+      color: #e2e8f0;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      width: 160px;
+    }
+    .btn-sm {
+      background: #2d3148;
+      border: none;
+      border-radius: 6px;
+      color: #a5b4fc;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-sm:hover { background: #3b3f6e; }
+
+    /* ── Chat window ── */
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+
+    .msg {
+      display: flex;
+      gap: 12px;
+      max-width: 820px;
+      animation: fadeIn 0.2s ease;
+    }
+    .msg.user  { align-self: flex-end; flex-direction: row-reverse; }
+    .msg.bot   { align-self: flex-start; }
+
+    .avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .msg.user .avatar { background: #6366f1; }
+    .msg.bot  .avatar { background: #1e2235; }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 14px;
+      line-height: 1.6;
+      font-size: 0.9rem;
+      max-width: 680px;
+    }
+    .msg.user .bubble {
+      background: #4f46e5;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.bot .bubble {
+      background: #1a1d2e;
+      border: 1px solid #2d3148;
+      border-bottom-left-radius: 4px;
+    }
+
+    .bubble pre {
+      background: #0d0f1a;
+      border: 1px solid #2d3148;
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      margin: 10px 0;
+      font-size: 0.82rem;
+    }
+    .bubble code {
+      font-family: 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 0.85rem;
+      color: #7dd3fc;
+      background: #0d0f1a;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .bubble pre code { background: none; padding: 0; color: #e2e8f0; }
+
+    .sources {
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: #4b5280;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .source-tag {
+      background: #1e2235;
+      border: 1px solid #2d3148;
+      border-radius: 4px;
+      padding: 2px 8px;
+      color: #6366f1;
+    }
+
+    /* Typing indicator */
+    .typing .bubble {
+      padding: 14px 20px;
+    }
+    .dots { display: flex; gap: 5px; }
+    .dots span {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #4b5280;
+      animation: bounce 1.2s infinite;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30%            { transform: translateY(-6px); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Suggestions ── */
+    .suggestions {
+      padding: 0 24px 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: #1a1d2e;
+      border: 1px solid #2d3148;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: #6366f1; color: #a5b4fc; background: #1e2235; }
+
+    /* ── Input bar ── */
+    .input-bar {
+      padding: 16px 24px;
+      background: #13151f;
+      border-top: 1px solid #1e2235;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    #question {
+      flex: 1;
+      background: #1a1d2e;
+      border: 1px solid #2d3148;
+      border-radius: 12px;
+      color: #e2e8f0;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      resize: none;
+      min-height: 48px;
+      max-height: 140px;
+      line-height: 1.5;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    #question:focus { border-color: #6366f1; }
+    #question::placeholder { color: #374151; }
+
+    #send-btn {
+      background: #4f46e5;
+      border: none;
+      border-radius: 12px;
+      width: 48px; height: 48px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: background 0.15s, transform 0.1s;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #send-btn:hover   { background: #6366f1; }
+    #send-btn:active  { transform: scale(0.95); }
+    #send-btn:disabled { background: #2d3148; cursor: not-allowed; }
+
+    /* Scrollbar */
+    #chat::-webkit-scrollbar { width: 5px; }
+    #chat::-webkit-scrollbar-track { background: transparent; }
+    #chat::-webkit-scrollbar-thumb { background: #2d3148; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <span class="logo">🐍</span>
+  <div>
+    <h1>Python Student Helper</h1>
+    <p>RAG-powered assistant · gpt-4o-mini + FAISS</p>
+  </div>
+  <div class="status-dot" id="status-dot"></div>
+</header>
+
+<!-- ── Session bar ── -->
+<div class="session-bar">
+  <span>Session:</span>
+  <input id="session-id" value="student-1" placeholder="session id" />
+  <button class="btn-sm" onclick="clearSession()">🗑 Clear memory</button>
+  <span id="session-info" style="margin-left:auto"></span>
+</div>
+
+<!-- ── Chat ── -->
+<div id="chat">
+  <div class="msg bot">
+    <div class="avatar">🐍</div>
+    <div class="bubble">
+      👋 Hi! I'm your <strong>Python programming tutor</strong>.<br>
+      Ask me anything about Python — variables, functions, OOP, errors, best practices, and more.
+      I'll answer using the knowledge base I was built on.
+    </div>
+  </div>
+</div>
+
+<!-- ── Quick suggestions ── -->
+<div class="suggestions" id="suggestions">
+  <span class="chip" onclick="send('What is a list comprehension?')">What is a list comprehension?</span>
+  <span class="chip" onclick="send('How do I handle exceptions?')">How do I handle exceptions?</span>
+  <span class="chip" onclick="send('Explain Python decorators')">Explain Python decorators</span>
+  <span class="chip" onclick="send('What is a generator?')">What is a generator?</span>
+  <span class="chip" onclick="send('Common Python mistakes to avoid')">Common Python mistakes</span>
+</div>
+
+<!-- ── Input bar ── -->
+<div class="input-bar">
+  <textarea id="question" placeholder="Ask a Python question…" rows="1"></textarea>
+  <button id="send-btn" onclick="sendQuestion()">➤</button>
+</div>
+
+<script>
+  const API_BASE = "http://localhost:8000";
+  let isLoading = false;
+
+  // ── Auto-resize textarea ──────────────────────────────────────
+  const ta = document.getElementById("question");
+  ta.addEventListener("input", () => {
+    ta.style.height = "auto";
+    ta.style.height = Math.min(ta.scrollHeight, 140) + "px";
+  });
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendQuestion(); }
+  });
+
+  // ── Health check on load ──────────────────────────────────────
+  async function checkHealth() {
+    try {
+      const r = await fetch(`${API_BASE}/health`);
+      const dot = document.getElementById("status-dot");
+      if (r.ok) {
+        dot.classList.remove("offline");
+        const data = await r.json();
+        document.getElementById("session-info").textContent =
+          `${data.active_sessions} active session(s)`;
+      } else {
+        dot.classList.add("offline");
+      }
+    } catch {
+      document.getElementById("status-dot").classList.add("offline");
+      document.getElementById("session-info").textContent = "⚠ API offline";
+    }
+  }
+  checkHealth();
+  setInterval(checkHealth, 30000);
+
+  // ── Append message to chat ────────────────────────────────────
+  function appendMsg(role, content, sources = []) {
+    const chat = document.getElementById("chat");
+    const div = document.createElement("div");
+    div.className = `msg ${role}`;
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = role === "user" ? "👤" : "🐍";
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.innerHTML = formatMarkdown(content);
+
+    if (sources.length) {
+      const s = document.createElement("div");
+      s.className = "sources";
+      s.innerHTML = "📚 " + sources.map(src =>
+        `<span class="source-tag">${src}</span>`).join("");
+      bubble.appendChild(s);
+    }
+
+    div.appendChild(avatar);
+    div.appendChild(bubble);
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+    return div;
+  }
+
+  function appendTyping() {
+    const chat = document.getElementById("chat");
+    const div = document.createElement("div");
+    div.className = "msg bot typing";
+    div.id = "typing-indicator";
+    div.innerHTML = `
+      <div class="avatar">🐍</div>
+      <div class="bubble"><div class="dots">
+        <span></span><span></span><span></span>
+      </div></div>`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function removeTyping() {
+    document.getElementById("typing-indicator")?.remove();
+  }
+
+  // ── Minimal markdown → HTML ───────────────────────────────────
+  function formatMarkdown(text) {
+    return text
+      .replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) =>
+        `<pre><code>${escHtml(code.trim())}</code></pre>`)
+      .replace(/`([^`]+)`/g, (_, c) => `<code>${escHtml(c)}</code>`)
+      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.*?)\*/g, "<em>$1</em>")
+      .replace(/\n/g, "<br>");
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  // ── Send question ─────────────────────────────────────────────
+  function send(text) {
+    document.getElementById("question").value = text;
+    sendQuestion();
+  }
+
+  async function sendQuestion() {
+    const input   = document.getElementById("question");
+    const btn     = document.getElementById("send-btn");
+    const question = input.value.trim();
+    if (!question || isLoading) return;
+
+    // Hide suggestions after first message
+    document.getElementById("suggestions").style.display = "none";
+
+    isLoading = true;
+    btn.disabled = true;
+    input.value = "";
+    input.style.height = "auto";
+
+    appendMsg("user", question);
+    appendTyping();
+
+    try {
+      const sessionId = document.getElementById("session-id").value || "default";
+      const res = await fetch(`${API_BASE}/ask`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, session_id: sessionId }),
+      });
+
+      removeTyping();
+
+      if (!res.ok) {
+        const err = await res.json();
+        appendMsg("bot", `⚠️ Error: ${err.detail || "Something went wrong."}`);
+      } else {
+        const data = await res.json();
+        appendMsg("bot", data.answer, data.sources);
+      }
+    } catch (e) {
+      removeTyping();
+      appendMsg("bot",
+        "⚠️ Could not reach the API. Make sure the backend is running on `localhost:8000`.");
+    } finally {
+      isLoading = false;
+      btn.disabled = false;
+      input.focus();
+    }
+  }
+
+  // ── Clear session ─────────────────────────────────────────────
+  async function clearSession() {
+    const sessionId = document.getElementById("session-id").value || "default";
+    try {
+      await fetch(`${API_BASE}/session/${sessionId}`, { method: "DELETE" });
+    } catch {}
+    const chat = document.getElementById("chat");
+    // Keep only the welcome message
+    while (chat.children.length > 1) chat.lastChild.remove();
+    document.getElementById("suggestions").style.display = "flex";
+    appendMsg("bot", "🧹 Memory cleared! Starting a fresh conversation.");
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+Python Programming - Advanced Topics for Students
+
+=== DECORATORS ===
+Decorators wrap functions to extend their behavior without modifying the original.
+  def timer(func):
+      import time
+      def wrapper(*args, **kwargs):
+          start = time.time()
+          result = func(*args, **kwargs)
+          print(f"{func.__name__} took {time.time() - start:.4f}s")
+          return result
+      return wrapper
+  
+  @timer
+  def slow_function():
+      time.sleep(1)
+
+Built-in decorators:
+  @staticmethod  - method that doesn't access class or instance
+  @classmethod   - method that receives the class as first argument
+  @property      - turns a method into a read-only attribute
+
+=== GENERATORS ===
+Generators produce values lazily using yield, saving memory.
+  def count_up(n):
+      for i in range(n):
+          yield i
+
+  def fibonacci():
+      a, b = 0, 1
+      while True:
+          yield a
+          a, b = b, a + b
+
+Generator expressions (like list comprehensions but lazy):
+  gen = (x**2 for x in range(1000000))  # no memory spike
+
+=== CONTEXT MANAGERS ===
+Use 'with' to manage resources like files automatically.
+  with open("file.txt", "r") as f:
+      content = f.read()
+  # file is automatically closed
+
+Custom context managers using contextlib:
+  from contextlib import contextmanager
+
+  @contextmanager
+  def managed_resource():
+      print("Setting up")
+      yield
+      print("Tearing down")
+
+=== FILE HANDLING ===
+Reading a file:
+  with open("data.txt", "r", encoding="utf-8") as f:
+      lines = f.readlines()
+
+Writing to a file:
+  with open("output.txt", "w") as f:
+      f.write("Hello\n")
+
+Working with CSV:
+  import csv
+  with open("data.csv") as f:
+      reader = csv.DictReader(f)
+      for row in reader:
+          print(row)
+
+Working with JSON:
+  import json
+  data = json.loads('{"key": "value"}')
+  json_str = json.dumps(data, indent=2)
+
+=== VIRTUAL ENVIRONMENTS ===
+Virtual environments isolate project dependencies.
+  python -m venv venv          # create
+  source venv/bin/activate     # activate (Linux/Mac)
+  venv\Scripts\activate        # activate (Windows)
+  pip install package_name     # install package
+  pip freeze > requirements.txt  # save dependencies
+  pip install -r requirements.txt  # install from file
+
+=== COMMON ALGORITHMS ===
+Sorting: Python uses Timsort (O(n log n)).
+  sorted(items, key=lambda x: x[1], reverse=True)
+
+Binary search (requires sorted list):
+  import bisect
+  idx = bisect.bisect_left(sorted_list, target)
+
+Dictionary for O(1) lookups:
+  freq = {}
+  for char in string:
+      freq[char] = freq.get(char, 0) + 1
+
+Two-pointer technique for lists:
+  left, right = 0, len(arr) - 1
+  while left < right:
+      # process arr[left] and arr[right]
+      left += 1
+      right -= 1
+
+=== TESTING ===
+Use pytest for testing Python code.
+  def add(a, b):
+      return a + b
+  
+  def test_add():
+      assert add(2, 3) == 5
+      assert add(-1, 1) == 0
+      assert add(0, 0) == 0
+
+Run tests with: pytest test_file.py -v
+
+=== TYPE HINTS ===
+Type hints improve code readability and IDE support.
+  def greet(name: str, times: int = 1) -> str:
+      return (name + " ") * times
+  
+  from typing import List, Dict, Optional, Tuple
+  def process(data: List[int]) -> Dict[str, int]:
+      return {"sum": sum(data), "count": len(data)}
+
+=== COMPREHENSIONS ADVANCED ===
+Dict comprehension:
+  word_lengths = {word: len(word) for word in words}
+
+Set comprehension:
+  unique_lengths = {len(word) for word in words}
+
+Nested list comprehension:
+  matrix = [[i*j for j in range(5)] for i in range(5)]
+
+=== ASYNCIO ===
+Async/await enables concurrent I/O-bound operations.
+  import asyncio
+  
+  async def fetch_data(url: str) -> str:
+      await asyncio.sleep(1)  # simulate I/O
+      return f"Data from {url}"
+  
+  async def main():
+      results = await asyncio.gather(
+          fetch_data("url1"),
+          fetch_data("url2"),
+      )
+      print(results)
+  
+  asyncio.run(main())
